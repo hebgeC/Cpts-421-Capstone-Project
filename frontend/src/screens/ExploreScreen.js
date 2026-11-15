@@ -12,6 +12,7 @@ import ScreenHeader from '../components/ScreenHeader';
 const PAGE_SIZE = 10;
 const { items: siteItems } = getSiteMap();
 const PATHS = [
+  { key: 'good-neighbor-village', title: 'Good Neighbor Village', description: 'Permanent housing and community', icon: 'home-outline', tint: 'teal', type: 'external', url: 'https://gnvlife.org/' },
   { key: 'what-we-do', title: 'What We Do', description: 'Programs and services', icon: 'compass-outline', tint: 'teal' },
   { key: 'get-involved', title: 'Get Involved', description: 'Give, serve, and partner', icon: 'heart-outline', tint: 'olive' },
   { key: 'about', title: 'About', description: 'Our story, people, and impact', icon: 'people-outline', tint: 'tan' },
@@ -143,7 +144,7 @@ export default function ExploreScreen({ navigation, route }) {
             <View style={styles.paths}>
               <Text style={styles.pathsHeading}>More to explore</Text>
               {PATHS.map((path) => (
-                <TouchableOpacity key={path.key} style={styles.pathRow} activeOpacity={0.88} accessibilityRole="button" accessibilityLabel={path.title} onPress={() => showSection(path.key)}>
+                <TouchableOpacity key={path.key} style={styles.pathRow} activeOpacity={0.88} accessibilityRole="button" accessibilityLabel={path.title} onPress={() => path.type === 'external' ? openSiteItem(path) : showSection(path.key)}>
                   <View style={[styles.pathIcon, styles[`${path.tint}Icon`]]}>
                     <Icon name={path.icon} size={23} color={path.tint === 'tan' ? colors.ink : path.tint === 'olive' ? colors.accent : colors.primary} />
                   </View>
@@ -151,7 +152,7 @@ export default function ExploreScreen({ navigation, route }) {
                     <Text style={styles.pathTitle}>{path.title}</Text>
                     <Text style={styles.pathDescription}>{path.description}</Text>
                   </View>
-                  <Icon name="chevron-forward" size={17} color={colors.muted} />
+                  <Icon name={path.type === 'external' ? 'open-outline' : 'chevron-forward'} size={17} color={colors.muted} />
                 </TouchableOpacity>
               ))}
             </View>

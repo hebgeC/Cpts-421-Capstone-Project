@@ -4,6 +4,7 @@ import { Ionicons as Icon } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import ScreenHeader from '../components/ScreenHeader';
 
 const DONATE_URL = 'https://www.trm.org/donate/?form=FUNHYQKHUSS';
 const PORTAL_URL = 'https://support.trm.org/login';
@@ -13,12 +14,12 @@ export default function DonationScreen() {
 
   return (
     <SafeAreaView style={styles.safe}>
+      <ScreenHeader title="Donate" />
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.intro}>
           <View style={styles.heartIcon}>
             <Icon name="heart" size={26} color={colors.donate} />
           </View>
-          <Text style={styles.title}>Donate</Text>
           <Text style={styles.subtitle}>Support Tacoma Rescue Mission in the way that works for you.</Text>
         </View>
 
@@ -46,7 +47,7 @@ export default function DonationScreen() {
           >
             <View style={styles.buttonCopy}>
               <Text style={styles.secondaryLabel}>Donation Portal</Text>
-              <Text style={styles.secondaryDetail}>Sign in to your account</Text>
+              <Text style={styles.secondaryDetail}>Sign into or create your account</Text>
             </View>
             <Icon name="arrow-forward-circle-outline" size={30} color={colors.primary} />
           </TouchableOpacity>
@@ -69,7 +70,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginBottom: 18,
   },
-  title: { fontSize: 30, fontWeight: '800', color: colors.ink, letterSpacing: -0.5 },
   subtitle: {
     maxWidth: 290,
     marginTop: 8,

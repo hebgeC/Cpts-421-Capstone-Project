@@ -5,13 +5,15 @@ import ExploreScreen from '../src/screens/ExploreScreen';
 import { navigation } from '../test/navigation';
 import { article, mockApi, response, wpPost } from '../test/helpers';
 
-test('Explore shows the four guided paths without updates, contact, or an initial article request', () => {
+test('Explore shows the guided paths and opens Good Neighbor Village without an initial article request', () => {
   render(<ExploreScreen navigation={navigation} />);
   expect(screen.getByText('Stories of hope and change')).toBeOnTheScreen();
   expect(screen.getByRole('button', { name: 'Browse articles' })).toBeOnTheScreen();
   expect(screen.getByRole('button', { name: 'What We Do' })).toBeOnTheScreen();
   expect(screen.getByRole('button', { name: 'Get Involved' })).toBeOnTheScreen();
   expect(screen.getByRole('button', { name: 'About' })).toBeOnTheScreen();
+  fireEvent.press(screen.getByRole('button', { name: 'Good Neighbor Village' }));
+  expect(navigation.navigate).toHaveBeenCalledWith('WebView', { url: 'https://gnvlife.org/', title: 'Good Neighbor Village' });
   expect(screen.queryByText('Updates')).toBeNull();
   expect(screen.queryByText('Contact')).toBeNull();
   expect(fetch).not.toHaveBeenCalled();
