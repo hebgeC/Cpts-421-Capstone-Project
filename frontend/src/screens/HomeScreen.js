@@ -2,12 +2,13 @@ import { colors } from '../theme/colors';
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity, SafeAreaView,
-  ActivityIndicator, Image as NativeImage, Linking, Platform,
+  ActivityIndicator, Image as NativeImage, Platform,
 } from 'react-native';
 import { Image as ExpoImage } from 'expo-image';
 import { Ionicons as Icon } from '@expo/vector-icons';
 import { getArticles, getUpdates, getSiteMap } from '../services/wordpress';
 import { getEvents } from '../services/events';
+import { openResourceLink } from '../utils/openResourceLink';
 import ScreenHeader from '../components/ScreenHeader';
 
 const contactPages = getSiteMap().items.filter((item) => item.category === 'contact');
@@ -124,7 +125,7 @@ export default function HomeScreen({ navigation }) {
           <View testID="home-ready">
             <View style={styles.sectionHeader}>
               <Text style={styles.sectionTitle}>Featured Article</Text>
-              <TouchableOpacity onPress={() => navigation.navigate('Explore', { section: 'articles' })}>
+              <TouchableOpacity onPress={() => navigation.navigate('Explore', { screen: 'Landing', params: { section: 'articles' }, pop: true })}>
                 <Text style={styles.seeAll}>See all</Text>
               </TouchableOpacity>
             </View>
@@ -156,7 +157,7 @@ export default function HomeScreen({ navigation }) {
             <View style={styles.sectionHeader}>
               <Text style={styles.sectionTitle}>{upcomingEvent ? 'Upcoming event' : 'Latest from TRM'}</Text>
               {upcomingEvent && (
-                <TouchableOpacity onPress={() => navigation.navigate('Events')}>
+                <TouchableOpacity onPress={() => navigation.navigate('Events', { screen: 'Landing', pop: true })}>
                   <Text style={styles.seeAll}>See all events</Text>
                 </TouchableOpacity>
               )}
@@ -167,7 +168,7 @@ export default function HomeScreen({ navigation }) {
                 activeOpacity={0.88}
                 accessibilityRole="button"
                 onPress={() => upcomingEvent
-                  ? Linking.openURL(upcomingEvent.url)
+                  ? openResourceLink(navigation, upcomingEvent.url, upcomingEvent.title)
                   : navigation.navigate('Article', { article: latestUpdate })}
               >
                 {!upcomingEvent && latestUpdate?.image ? (

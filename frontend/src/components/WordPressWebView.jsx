@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { Platform } from 'react-native';
 import { WebView } from 'react-native-webview';
 import { colors } from '../theme/colors';
+import { isWebResource } from '../utils/openResourceLink';
 
 const SITE_URL = 'https://www.trm.org/';
 
@@ -70,7 +71,29 @@ export default function WordPressWebView({ bodyHtml, onLinkPress }) {
   const document = useMemo(() => buildWordPressDocument(bodyHtml), [bodyHtml]);
 
   if (Platform.OS === 'web') {
-    return <iframe title="Page content" srcDoc={document} style={{ flex: 1, width: '100%', border: 0 }} />;
+    return (
+      <iframe
+        title="Page content"
+        srcDoc={document}
+        sandbox="allow-same-origin allow-forms"
+        style={{ flex: 1, width: '100%', border: 0 }}
+        onLoad={({ currentTarget }) => {
+          const frameDocument = currentTarget.contentDocument;
+          frameDocument?.addEventListener('click', (event) => {
+            const anchor = event.target.closest?.('a[href]');
+            if (!anchor) return;
+
+            event.preventDefault();
+            const href = anchor.getAttribute('href');
+            if (href.startsWith('#')) {
+              frameDocument.getElementById(href.slice(1))?.scrollIntoView();
+            } else {
+              onLinkPress?.(anchor.href);
+            }
+          });
+        }}
+      />
+    );
   }
 
   return (
@@ -80,10 +103,13 @@ export default function WordPressWebView({ bodyHtml, onLinkPress }) {
       originWhitelist={['*']}
       source={{ html: document, baseUrl: SITE_URL }}
       javaScriptEnabled={false}
-      onShouldStartLoadWithRequest={(request) => {
-        if (!request.url || request.navigationType !== 'click'
-          || request.url.startsWith('about:blank#') || request.url.startsWith(`${SITE_URL}#`)) return true;
-        onLinkPress?.(request.url);
+      onShouldStartLoadWithRequest={({ url, navigationType, isTopFrame }) => {
+        if (!url || url === 'about:blank' || url.startsWith('about:blank#')
+          || url.startsWith(`${SITE_URL}#`)) return true;
+        if (isTopFrame === false) return isWebResource(url);
+        // iOS also reports the initial HTML document load. Android reports clicks as "other".
+        if (Platform.OS === 'ios' && url === SITE_URL && navigationType !== 'click') return true;
+        onLinkPress?.(url);
         return false;
       }}
       onOpenWindow={({ nativeEvent }) => onLinkPress?.(nativeEvent.targetUrl)}

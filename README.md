@@ -16,11 +16,23 @@ The bottom navigation has five tabs:
 
 - **Home** shows a featured article, the latest TRM update, and Contact Us and Need Help links.
 - **Explore** opens a paginated article list and guided sections for What We Do, Get Involved, and About. WordPress pages open in native detail screens; external destinations such as Careers open in an in-app browser.
-- **Events** shows upcoming and recent past events. Search matches event titles and venues, and List, Month, and Day controls filter by date. Event cards open their listings on `trm.org` in the device browser.
+- **Events** shows upcoming and recent past events. Search matches event titles and venues, and List, Month, and Day controls filter by date. Event cards open their listings on `trm.org` in the in-app browser.
 - **Volunteer** offers links for new and returning volunteers, group volunteering, and court-ordered community service. These destinations open in the in-app browser; the former shift calendar is no longer in the tab.
 - **Donate** offers Donate Here and Donation Portal links, both opened in the in-app browser. The portal is for signing in to an existing donation account.
 
-Articles and WordPress pages render their content in the app and offer links to the full pages on `trm.org`.
+Articles and WordPress pages render their content in the app. Their website links open in the in-app browser.
+
+## Content that updates from WordPress
+
+Published changes appear the next time the app fetches the relevant content.
+
+- **Home** fetches the featured client story and the latest TRM update, including their titles, publication dates, and featured images when available. If the latest update is missing or more than 90 days old, Home can show the next upcoming event from the WordPress calendar.
+- **Explore → Articles** lists published posts from the configured articles category, with titles, dates, and featured-image thumbnails. Opening a story or update loads its full text, author, featured image, and media included in the post.
+- **WordPress page details** fetch the title, content, images, links, and last-updated date when opened. This includes Contact Us and Need Help? on Home and pages under What We Do, Get Involved, and About in Explore.
+- **Events** fetches published listings from The Events Calendar in WordPress. Event cards reflect changes to titles, dates and times, descriptions, images, venues, addresses, and prices. Pull down on the Events list to refresh it.
+- **TRM pages in the in-app browser** show website content when opened. This includes individual event listings and the Donate Here page.
+
+Adding a new WordPress page to the app menus or changing an existing menu label or page slug requires updating the app’s site map. [Site map](frontend/src/services/siteMap.js)
 
 ## Start the app
 

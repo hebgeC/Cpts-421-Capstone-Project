@@ -53,6 +53,7 @@ beforeEach(() => {
   axios.get.mockReset().mockResolvedValue({ data: [] });
   jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
   navigation.navigate.mockReset();
+  navigation.push.mockReset();
   navigation.goBack.mockReset();
   route.params = {};
 });

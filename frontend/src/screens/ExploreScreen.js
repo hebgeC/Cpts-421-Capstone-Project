@@ -101,12 +101,15 @@ export default function ExploreScreen({ navigation, route }) {
     setActiveSection(section);
     scrollRef.current?.scrollTo?.({ y: 0, animated: false });
   };
-  const showLanding = () => {
+  const showLanding = useCallback(() => {
     setLoadingMore(false);
     setActiveSection(null);
-    navigation.setParams?.({ section: undefined });
+    if (route?.params?.section) navigation.setParams({ section: undefined });
     scrollRef.current?.scrollTo?.({ y: 0, animated: false });
-  };
+  }, [navigation, route?.params?.section]);
+
+  useEffect(() => navigation.getParent?.()?.addListener('tabPress', showLanding), [navigation, showLanding]);
+
   const openSiteItem = (item) => {
     if (item.type === 'external') navigation.navigate('WebView', { url: item.url, title: item.title });
     else navigation.navigate('PageDetail', { slug: item.slug, title: item.title });

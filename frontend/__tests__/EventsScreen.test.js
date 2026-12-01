@@ -2,6 +2,7 @@ import React from 'react';
 import { render, screen, fireEvent, act } from '@testing-library/react-native';
 import { Linking, RefreshControl } from 'react-native';
 import EventsScreen from '../src/screens/EventsScreen';
+import { navigation } from '../test/navigation';
 import { mockApi, response, tribeEvent } from '../test/helpers';
 
 const fundraiser = { id: 1, title: 'Community Dinner', startDate: '2026-10-15 15:00:00', endDate: '2026-10-15 18:00:00', venue: 'Tacoma Hall', url: 'https://www.trm.org/dinner/', cost: '$10', description: 'Meet your neighbors', address: '425 South Tacoma Way' };
@@ -23,9 +24,14 @@ test('Events shows upcoming and past events, details, price and external links',
   expect(screen.getByText(fundraiser.address)).toBeOnTheScreen();
   expect(screen.getByText(fundraiser.description)).toBeOnTheScreen();
   fireEvent.press(screen.getByText(fundraiser.title));
-  expect(Linking.openURL).toHaveBeenLastCalledWith(fundraiser.url);
+  expect(navigation.navigate).toHaveBeenLastCalledWith('WebView', {
+    url: fundraiser.url, title: fundraiser.title,
+  });
   fireEvent.press(screen.getByText('View full events page at trm.org'));
-  expect(Linking.openURL).toHaveBeenLastCalledWith('https://www.trm.org/events/');
+  expect(navigation.navigate).toHaveBeenLastCalledWith('WebView', {
+    url: 'https://www.trm.org/events/', title: 'TRM Events',
+  });
+  expect(Linking.openURL).not.toHaveBeenCalled();
 });
 
 test('Events searches titles and venues case-insensitively and reports no matches', async () => {

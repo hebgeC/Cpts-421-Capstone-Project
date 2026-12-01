@@ -31,7 +31,9 @@ test('Home opens the featured article, latest update, and both contact pages', a
   fireEvent.press(screen.getByText('Need Help?'));
   expect(navigation.navigate).toHaveBeenLastCalledWith('PageDetail', { slug: 'need-help', title: 'Need Help?' });
   fireEvent.press(screen.getByText('See all'));
-  expect(navigation.navigate).toHaveBeenLastCalledWith('Explore', { section: 'articles' });
+  expect(navigation.navigate).toHaveBeenLastCalledWith('Explore', {
+    screen: 'Landing', params: { section: 'articles' }, pop: true,
+  });
 });
 
 test('Home displays the fetched featured photo and retries its original file on failure', async () => {
@@ -89,9 +91,12 @@ test('Home replaces an old update with the nearest upcoming event and opens its 
   expect(screen.getByText('Nov 12, 2026')).toBeOnTheScreen();
   expect(screen.getByText(upcomingEvent.venue)).toBeOnTheScreen();
   fireEvent.press(screen.getByText(upcomingEvent.title));
-  expect(Linking.openURL).toHaveBeenCalledWith(upcomingEvent.url);
+  expect(navigation.navigate).toHaveBeenLastCalledWith('WebView', {
+    url: upcomingEvent.url, title: upcomingEvent.title,
+  });
+  expect(Linking.openURL).not.toHaveBeenCalled();
   fireEvent.press(screen.getByText('See all events'));
-  expect(navigation.navigate).toHaveBeenLastCalledWith('Events');
+  expect(navigation.navigate).toHaveBeenLastCalledWith('Events', { screen: 'Landing', pop: true });
 });
 
 test.each([

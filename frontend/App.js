@@ -18,9 +18,36 @@ import WebViewScreen from './src/screens/WebViewScreen';
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 
+const tabScreens = {
+  Home: HomeScreen,
+  Explore: ExploreScreen,
+  Events: EventsScreen,
+  Volunteer: VolunteerScreen,
+  Donate: DonationScreen,
+};
+
+function TabStack({ landingScreen }) {
+  return (
+    <Stack.Navigator screenOptions={{ headerShown: false }}>
+      <Stack.Screen name="Landing" component={landingScreen} />
+      <Stack.Group screenOptions={{ presentation: 'card', animation: 'slide_from_right' }}>
+        <Stack.Screen name="Article" component={ArticleScreen} />
+        <Stack.Screen name="PageDetail" component={PageDetailScreen} />
+        <Stack.Screen name="WebView" component={WebViewScreen} />
+      </Stack.Group>
+    </Stack.Navigator>
+  );
+}
+
 function MainTabs() {
   return (
     <Tab.Navigator
+      screenListeners={({ navigation, route }) => ({
+        tabPress: (event) => {
+          event.preventDefault();
+          navigation.navigate(route.name, { screen: 'Landing', pop: true });
+        },
+      })}
       screenOptions={({ route }) => ({
         headerShown: false,
         tabBarStyle: {
@@ -54,11 +81,11 @@ function MainTabs() {
         },
       })}
     >
-      <Tab.Screen name="Home" component={HomeScreen} />
-      <Tab.Screen name="Explore" component={ExploreScreen} />
-      <Tab.Screen name="Events" component={EventsScreen} />
-      <Tab.Screen name="Volunteer" component={VolunteerScreen} />
-      <Tab.Screen name="Donate" component={DonationScreen} />
+      {Object.entries(tabScreens).map(([name, landingScreen]) => (
+        <Tab.Screen key={name} name={name}>
+          {() => <TabStack landingScreen={landingScreen} />}
+        </Tab.Screen>
+      ))}
     </Tab.Navigator>
   );
 }
@@ -67,24 +94,7 @@ export default function App() {
   return (
     <NavigationContainer>
       <StatusBar barStyle="dark-content" />
-      <Stack.Navigator screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="Main" component={MainTabs} />
-        <Stack.Screen
-          name="Article"
-          component={ArticleScreen}
-          options={{ presentation: 'card', animation: 'slide_from_right' }}
-        />
-        <Stack.Screen
-          name="PageDetail"
-          component={PageDetailScreen}
-          options={{ presentation: 'card', animation: 'slide_from_right' }}
-        />
-        <Stack.Screen
-          name="WebView"
-          component={WebViewScreen}
-          options={{ presentation: 'card', animation: 'slide_from_right' }}
-        />
-      </Stack.Navigator>
+      <MainTabs />
     </NavigationContainer>
   );
 }

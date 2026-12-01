@@ -2,12 +2,13 @@ import { colors } from '../theme/colors';
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   View, Text, StyleSheet, TouchableOpacity, SafeAreaView,
-  ActivityIndicator, Linking,
+  ActivityIndicator,
 } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { Ionicons as Icon } from '@expo/vector-icons';
 import { getPageBySlug } from '../services/wordpress';
 import WordPressWebView, { escapeHtml } from '../components/WordPressWebView';
+import { openResourceLink } from '../utils/openResourceLink';
 
 const SHELTER_PHONE = '2533834493';
 
@@ -39,19 +40,7 @@ export default function PageDetailScreen() {
 
   useEffect(() => { load(); }, [load]);
 
-  const handleLinkPress = (href) => {
-    if (/^(tel|mailto):/i.test(href)) {
-      Linking.openURL(href);
-      return;
-    }
-    if (href === data?.link) {
-      Linking.openURL(href);
-      return;
-    }
-    if (/^https?:\/\//i.test(href)) {
-      navigation.navigate('WebView', { url: href, title: data?.title || title });
-    }
-  };
+  const handleLinkPress = (href) => openResourceLink(navigation, href, data?.title || title);
 
   const pageHtml = data ? `
     <h1>${escapeHtml(data.title)}</h1>

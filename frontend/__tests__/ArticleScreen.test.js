@@ -11,8 +11,12 @@ test('Article fetches the full story, opens its source and goes back', async () 
   const page = await screen.findByTestId('wordpress-webview');
   await waitFor(() => expect(page.props.source.html).toContain('Full story content'));
   expect(screen.queryByLabelText('Save resource')).toBeNull();
-  page.props.onShouldStartLoadWithRequest({ navigationType: 'click', url: article.link });
-  expect(Linking.openURL).toHaveBeenCalledWith(article.link);
+  const sourceRoute = { url: article.link, title: article.title };
+  fireEvent.press(screen.getByLabelText('Open source article'));
+  expect(navigation.navigate).toHaveBeenCalledWith('WebView', sourceRoute);
+  expect(page.props.onShouldStartLoadWithRequest({ navigationType: 'click', url: article.link })).toBe(false);
+  expect(navigation.navigate).toHaveBeenNthCalledWith(2, 'WebView', sourceRoute);
+  expect(Linking.openURL).not.toHaveBeenCalled();
   fireEvent.press(screen.getByLabelText('Go back'));
   expect(navigation.goBack).toHaveBeenCalled();
 });

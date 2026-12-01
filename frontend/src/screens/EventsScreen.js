@@ -2,11 +2,13 @@ import { colors } from '../theme/colors';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity,
-  SafeAreaView, Linking, TextInput, Image, ActivityIndicator,
+  SafeAreaView, TextInput, Image, ActivityIndicator,
   RefreshControl,
 } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
 import { Ionicons as Icon } from '@expo/vector-icons';
 import { getEvents } from '../services/events';
+import { openResourceLink } from '../utils/openResourceLink';
 import ScreenHeader from '../components/ScreenHeader';
 import MonthYearPicker from '../components/MonthYearPicker';
 import CalendarDatePicker from '../components/CalendarDatePicker';
@@ -94,6 +96,7 @@ function mapEvent(e) {
 }
 
 export default function EventsScreen() {
+  const navigation = useNavigation();
   const today = new Date();
   const [searchText, setSearchText] = useState('');
   const [dateFilter, setDateFilter] = useState('all');
@@ -175,7 +178,7 @@ export default function EventsScreen() {
       <TouchableOpacity
         style={styles.eventRow}
         activeOpacity={0.88}
-        onPress={() => Linking.openURL(event.url)}
+        onPress={() => openResourceLink(navigation, event.url, event.title)}
       >
         {/* Date block */}
         <View style={styles.dateBlock}>
@@ -361,7 +364,7 @@ export default function EventsScreen() {
               425 South Tacoma Way, Tacoma WA 98402{'\n'}
               253.383.4493
             </Text>
-            <TouchableOpacity onPress={() => Linking.openURL('https://www.trm.org/events/')}>
+            <TouchableOpacity onPress={() => openResourceLink(navigation, 'https://www.trm.org/events/', 'TRM Events')}>
               <Text style={styles.footerLink}>View full events page at trm.org</Text>
             </TouchableOpacity>
           </View>

@@ -1,6 +1,6 @@
 import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react-native';
-import { Linking } from 'react-native';
+import { Linking, Platform } from 'react-native';
 import PageDetailScreen from '../src/screens/PageDetailScreen';
 import { navigation, route } from '../test/navigation';
 import { mockApi, response } from '../test/helpers';
@@ -17,7 +17,10 @@ test('PageDetail loads HTML, calls the shelter, opens the source and goes back',
   page.props.onShouldStartLoadWithRequest({ navigationType: 'click', url: 'tel:2533834493' });
   expect(Linking.openURL).toHaveBeenLastCalledWith('tel:2533834493');
   page.props.onShouldStartLoadWithRequest({ navigationType: 'click', url: 'https://www.trm.org/shelter/' });
-  expect(Linking.openURL).toHaveBeenLastCalledWith('https://www.trm.org/shelter/');
+  expect(navigation.navigate).toHaveBeenCalledWith('WebView', {
+    url: 'https://www.trm.org/shelter/', title: 'Shelter details',
+  });
+  expect(Linking.openURL).toHaveBeenCalledTimes(1);
   fireEvent.press(screen.getByLabelText('Go back'));
   expect(navigation.goBack).toHaveBeenCalled();
 });
@@ -32,6 +35,29 @@ test('PageDetail routes HTML web links internally and telephone/email links to t
   expect(Linking.openURL).toHaveBeenLastCalledWith('tel:123');
   page.props.onShouldStartLoadWithRequest({ navigationType: 'click', url: 'mailto:help@trm.org' });
   expect(Linking.openURL).toHaveBeenLastCalledWith('mailto:help@trm.org');
+});
+
+test('PageDetail routes Android link clicks and preserves the embedded document', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  mockApi();
+  render(<PageDetailScreen />);
+  const { onShouldStartLoadWithRequest, onOpenWindow } = (await screen.findByTestId('wordpress-webview')).props;
+  expect(onShouldStartLoadWithRequest({ url: 'about:blank' })).toBe(true);
+  expect(onShouldStartLoadWithRequest({
+    url: 'https://www.trm.org/#contact', navigationType: 'other',
+  })).toBe(true);
+  expect(navigation.navigate).not.toHaveBeenCalled();
+  expect(onShouldStartLoadWithRequest({
+    url: 'https://www.trm.org/', navigationType: 'other', isTopFrame: true,
+  })).toBe(false);
+  expect(navigation.navigate).toHaveBeenCalledWith('WebView', {
+    url: 'https://www.trm.org/', title: 'Shelter details',
+  });
+  onOpenWindow({ nativeEvent: { targetUrl: 'https://www.trm.org/volunteer/' } });
+  expect(navigation.navigate).toHaveBeenLastCalledWith('WebView', {
+    url: 'https://www.trm.org/volunteer/', title: 'Shelter details',
+  });
+  expect(Linking.openURL).not.toHaveBeenCalled();
 });
 
 test.each(['network', 'http'])('PageDetail retries a failed request (%s)', async (failure) => {

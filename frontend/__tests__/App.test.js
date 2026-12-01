@@ -10,6 +10,12 @@ jest.unmock('@react-navigation/native');
 
 beforeEach(() => mockApi());
 
+function pressTab(name) {
+  const isIOS = Platform.OS === 'ios';
+  const label = new RegExp(isIOS ? `^${name}, tab,` : name);
+  fireEvent.press(screen.getByRole(isIOS ? 'button' : 'tab', { name: label }));
+}
+
 test('Donate tab opens the giving form in the app WebView', async () => {
   render(<App />);
   expect(await screen.findByText('heart-outline')).toBeOnTheScreen();
@@ -19,6 +25,12 @@ test('Donate tab opens the giving form in the app WebView', async () => {
     expect(screen.getByTestId('native-webview').props.source).toEqual({ uri: 'https://www.trm.org/donate/?form=FUNHYQKHUSS' });
   });
   expect(screen.getByText('Donate Here')).toBeOnTheScreen();
+
+  pressTab('Events');
+  expect(await screen.findByText('There are no upcoming events.')).toBeOnTheScreen();
+  pressTab('Donate');
+  expect(screen.getByRole('button', { name: 'Donate Here' })).toBeOnTheScreen();
+  expect(screen.queryByTestId('native-webview')).toBeNull();
 });
 
 test.each(['android', 'ios'])(
@@ -51,6 +63,22 @@ test('Home opens an article without bookmark navigation or storage', async () =>
   expect(SecureStore.setItemAsync).not.toHaveBeenCalled();
   fireEvent.press(screen.getByLabelText('Go back'));
   expect(await screen.findByText(article.title)).toBeOnTheScreen();
+});
+
+test('Explore tab returns to its landing screen from the article list and detail', async () => {
+  render(<App />);
+  fireEvent.press(await screen.findByText('See all'));
+  expect(await screen.findByRole('button', { name: 'Back to Explore' })).toBeOnTheScreen();
+
+  pressTab('Explore');
+  expect(screen.getByText('Stories of hope and change')).toBeOnTheScreen();
+  fireEvent.press(screen.getByRole('button', { name: 'Browse articles' }));
+  fireEvent.press(await screen.findByText(article.title));
+  expect(await screen.findByTestId('wordpress-webview')).toBeOnTheScreen();
+
+  pressTab('Explore');
+  expect(screen.getByText('Stories of hope and change')).toBeOnTheScreen();
+  expect(screen.queryByTestId('wordpress-webview')).toBeNull();
 });
 
 test('Explore opens programs and In-Kind Giving without save controls', async () => {

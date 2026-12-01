@@ -2,12 +2,13 @@ import { colors } from '../theme/colors';
 import React, { useEffect, useState } from 'react';
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity, SafeAreaView,
-  Image, Linking, Platform, useWindowDimensions,
+  Image, Platform, useWindowDimensions,
 } from 'react-native';
 import RenderHTML from 'react-native-render-html';
 import { Ionicons as Icon } from '@expo/vector-icons';
 import { getArticleById } from '../services/wordpress';
 import WordPressWebView, { escapeHtml } from '../components/WordPressWebView';
+import { openResourceLink } from '../utils/openResourceLink';
 
 function formatDate(iso) {
   if (!iso) return '';
@@ -18,6 +19,7 @@ export default function ArticleScreen({ route, navigation }) {
   const { article: initialArticle } = route.params;
   const [article, setArticle] = useState(initialArticle);
   const { width } = useWindowDimensions();
+  const handleLinkPress = (href) => openResourceLink(navigation, href, article.title);
 
   useEffect(() => {
     if (initialArticle.contentHtml || !initialArticle.id) return;
@@ -48,7 +50,7 @@ export default function ArticleScreen({ route, navigation }) {
         </TouchableOpacity>
         <View style={styles.actionGroup}>
           {article.link ? (
-            <TouchableOpacity style={styles.actionBtn} onPress={() => Linking.openURL(article.link)}>
+            <TouchableOpacity accessibilityLabel="Open source article" style={styles.actionBtn} onPress={() => handleLinkPress(article.link)}>
               <Icon name="open-outline" size={20} color={colors.ink} />
             </TouchableOpacity>
           ) : null}
@@ -58,9 +60,7 @@ export default function ArticleScreen({ route, navigation }) {
       {Platform.OS !== 'web' ? (
         <WordPressWebView
           bodyHtml={articleHtml}
-          onLinkPress={(href) => {
-            if (/^(https?:\/\/|tel:|mailto:)/i.test(href)) Linking.openURL(href);
-          }}
+          onLinkPress={handleLinkPress}
         />
       ) : (
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
@@ -100,13 +100,17 @@ export default function ArticleScreen({ route, navigation }) {
         <View style={styles.section}>
           <RenderHTML
             contentWidth={width - 40}
-            source={{ html: article.contentHtml || `<p>${article.excerpt || ''}</p>` }}
+            source={{
+              html: article.contentHtml || `<p>${escapeHtml(article.excerpt || '')}</p>`,
+              baseUrl: article.link || 'https://www.trm.org/',
+            }}
+            renderersProps={{ a: { onPress: (_event, href) => handleLinkPress(href) } }}
             baseStyle={styles.bodyText}
           />
         </View>
 
         {article.link ? (
-          <TouchableOpacity style={styles.ctaBox} onPress={() => Linking.openURL(article.link)} activeOpacity={0.9}>
+          <TouchableOpacity style={styles.ctaBox} onPress={() => handleLinkPress(article.link)} activeOpacity={0.9}>
             <Text style={styles.ctaTitle}>Read the full story on trm.org</Text>
             <View style={styles.ctaBtn}>
               <Icon name="open-outline" size={16} color="#FFFFFF" />
