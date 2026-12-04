@@ -1,30 +1,22 @@
 import { colors } from '../theme/colors';
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity, SafeAreaView,
   ActivityIndicator, Image as NativeImage, Platform,
 } from 'react-native';
-import { Image as ExpoImage } from 'expo-image';
+import { useIsFocused } from '@react-navigation/native';
 import { Ionicons as Icon } from '@expo/vector-icons';
-import { getArticles, getUpdates, getSiteMap } from '../services/wordpress';
-import { getEvents } from '../services/events';
+import { getArticles, getHomeCarousel, getSiteMap } from '../services/wordpress';
 import { openResourceLink } from '../utils/openResourceLink';
+import HomeBannerCarousel from '../components/HomeBannerCarousel';
 import ScreenHeader from '../components/ScreenHeader';
 
 const contactPages = getSiteMap().items.filter((item) => item.category === 'contact');
-const UPDATE_FRESHNESS_MS = 90 * 24 * 60 * 60 * 1000;
+const BANNER_CACHE_MS = 5 * 60 * 1000;
 
 function formatDate(iso) {
   if (!iso) return '';
   return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-}
-
-function eventDate(value) {
-  return new Date((value || '').replace(' ', 'T'));
-}
-
-function localDateKey(date) {
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 }
 
 function FeaturedStoryImage({ article }) {
@@ -57,36 +49,19 @@ function FeaturedStoryImage({ article }) {
 
 export default function HomeScreen({ navigation }) {
   const [articles, setArticles] = useState([]);
-  const [latestUpdate, setLatestUpdate] = useState(null);
-  const [upcomingEvent, setUpcomingEvent] = useState(null);
+  const [banner, setBanner] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const isFocused = useIsFocused();
+  const bannerRequest = useRef(null);
+  const bannerExpiresAt = useRef(0);
 
   const load = useCallback(async () => {
     try {
       setError(null);
       setLoading(true);
-      setUpcomingEvent(null);
-      const [articlesData, updatesData] = await Promise.all([getArticles(1, 1), getUpdates()]);
+      const articlesData = await getArticles(1, 1);
       setArticles((articlesData.articles || []).map((a) => ({ ...a, kind: 'articles' })));
-      const newest = (updatesData || []).filter((u) => u.title)
-        .sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0))[0];
-      setLatestUpdate(newest ? { ...newest, kind: 'updates' } : null);
-      const now = new Date();
-      const updateDate = new Date(newest?.date || '').getTime();
-      if (!Number.isFinite(updateDate) || now.getTime() - updateDate > UPDATE_FRESHNESS_MS) {
-        // Events are optional: a failed feed should not hide stories or updates.
-        const eventsData = await getEvents({ perPage: 20, startDate: localDateKey(now) })
-          .catch(() => ({ events: [] }));
-        const nextEvent = (eventsData.events || [])
-          .filter((event) => {
-            const start = eventDate(event.startDate);
-            return event.title && event.url && Number.isFinite(start.getTime())
-              && (event.allDay ? localDateKey(start) >= localDateKey(now) : start >= now);
-          })
-          .sort((a, b) => eventDate(a.startDate) - eventDate(b.startDate))[0];
-        setUpcomingEvent(nextEvent || null);
-      }
     } catch (e) {
       setError('Could not load content. Please check your connection.');
     } finally {
@@ -96,8 +71,23 @@ export default function HomeScreen({ navigation }) {
 
   useEffect(() => { load(); }, [load]);
 
+  useEffect(() => {
+    if (!isFocused || Date.now() < bannerExpiresAt.current) return;
+    let focused = true;
+    if (!bannerRequest.current) {
+      bannerRequest.current = getHomeCarousel().finally(() => { bannerRequest.current = null; });
+    }
+    bannerRequest.current.then((result) => {
+      if (!focused) return;
+      bannerExpiresAt.current = Date.now() + BANNER_CACHE_MS;
+      setBanner(result);
+    }).catch(() => {
+      if (focused) setBanner(null);
+    });
+    return () => { focused = false; };
+  }, [isFocused]);
+
   const featured = articles[0];
-  const spotlight = upcomingEvent || latestUpdate;
 
   return (
     <SafeAreaView style={styles.safe}>
@@ -154,51 +144,17 @@ export default function HomeScreen({ navigation }) {
               </View>
             )}
 
-            <View style={styles.sectionHeader}>
-              <Text style={styles.sectionTitle}>{upcomingEvent ? 'Upcoming event' : 'Latest from TRM'}</Text>
-              {upcomingEvent && (
-                <TouchableOpacity onPress={() => navigation.navigate('Events', { screen: 'Landing', pop: true })}>
-                  <Text style={styles.seeAll}>See all events</Text>
-                </TouchableOpacity>
-              )}
-            </View>
-            {spotlight ? (
-              <TouchableOpacity
-                style={styles.articleCard}
-                activeOpacity={0.88}
-                accessibilityRole="button"
-                onPress={() => upcomingEvent
-                  ? openResourceLink(navigation, upcomingEvent.url, upcomingEvent.title)
-                  : navigation.navigate('Article', { article: latestUpdate })}
-              >
-                {!upcomingEvent && latestUpdate?.image ? (
-                  <ExpoImage source={{ uri: latestUpdate.imageThumbnail || latestUpdate.image }} style={styles.articleEmoji} contentFit="cover" cachePolicy="memory-disk" />
-                ) : (
-                  <View style={styles.articleEmoji}>
-                    <Icon name={upcomingEvent ? 'calendar-outline' : 'megaphone-outline'} size={24} color={colors.primary} />
-                  </View>
-                )}
-                <View style={styles.articleInfo}>
-                  <Text style={styles.articleCategory}>{upcomingEvent ? 'Event' : 'Update'}</Text>
-                  <Text style={styles.articleTitle} numberOfLines={2}>{spotlight.title}</Text>
-                  <View style={styles.articleMeta}>
-                    <Icon name="time-outline" size={12} color={colors.muted} />
-                    <Text style={styles.articleMetaText}>
-                      {upcomingEvent ? formatDate(eventDate(upcomingEvent.startDate)) : formatDate(latestUpdate.date)}
-                    </Text>
-                  </View>
-                  {upcomingEvent?.venue ? (
-                    <Text style={styles.eventVenue} numberOfLines={1}>{upcomingEvent.venue}</Text>
-                  ) : null}
-                </View>
-                <Icon name="chevron-forward" size={16} color={colors.muted} />
-              </TouchableOpacity>
-            ) : (
-              <View style={styles.updateEmpty}>
-                <Text style={styles.emptyStateText}>No updates available right now.</Text>
-              </View>
-            )}
           </View>
+        )}
+
+        {banner?.slides.length > 0 && (
+          <HomeBannerCarousel
+            key={JSON.stringify(banner.slides)}
+            slides={banner.slides}
+            autoplayMs={banner.autoplayMs}
+            focused={isFocused}
+            onOpen={(url, title) => openResourceLink(navigation, url, title)}
+          />
         )}
 
         <View style={styles.sectionHeader}>
@@ -267,25 +223,8 @@ const styles = StyleSheet.create({
   featuredTitle: { color: '#FFFFFF', fontSize: 19, fontWeight: '800', lineHeight: 25, marginBottom: 10 },
   featuredMeta: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   featuredMetaText: { color: 'rgba(255,255,255,0.8)', fontSize: 12 },
-  articleCard: {
-    flexDirection: 'row', alignItems: 'center',
-    backgroundColor: '#FFFFFF', marginHorizontal: 20, marginBottom: 10,
-    borderRadius: 16, padding: 14,
-    shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 8, elevation: 2,
-  },
-  articleEmoji: {
-    width: 56, height: 56, borderRadius: 14, backgroundColor: colors.background,
-    alignItems: 'center', justifyContent: 'center', marginRight: 14,
-  },
-  articleInfo: { flex: 1 },
-  articleCategory: { fontSize: 11, color: colors.primary, fontWeight: '700', letterSpacing: 0.5, marginBottom: 3, textTransform: 'uppercase' },
-  articleTitle: { fontSize: 14, fontWeight: '700', color: colors.ink, lineHeight: 20, marginBottom: 6 },
-  articleMeta: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  articleMetaText: { fontSize: 12, color: colors.muted },
-  eventVenue: { fontSize: 12, color: colors.muted, marginTop: 4 },
   emptyState: { alignItems: 'center', paddingVertical: 40, paddingHorizontal: 20 },
   emptyStateText: { fontSize: 14, color: colors.muted, fontStyle: 'italic' },
-  updateEmpty: { marginHorizontal: 20, paddingVertical: 20, alignItems: 'center' },
   contactRow: { flexDirection: 'row', paddingHorizontal: 20, gap: 10 },
   contactButton: {
     flex: 1, minHeight: 118, backgroundColor: colors.primarySoft, borderRadius: 16,

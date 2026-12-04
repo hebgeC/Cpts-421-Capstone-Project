@@ -45,9 +45,10 @@ export function mockApi(overrides = {}) {
       : path.startsWith('/wp-json/wp/v2/posts')
         ? params.get('per_page') === '10' ? '/wpResources?' + (path.split('?')[1] || '')
           : params.get('categories') === '14' ? '/wpUpdates' : '/wpArticles'
-        : path.startsWith('/wp-json/wp/v2/pages') ? '/wpPage/' + params.get('slug')
-          : path.startsWith('/wp-json/tribe/events/v1/events') ? '/events?' + (path.split('?')[1] || '')
-            : path;
+        : path.split('?')[0] === '/wp-json/wp/v2/pages/17355' ? '/wpHomeCarousel'
+          : path.startsWith('/wp-json/wp/v2/pages') ? '/wpPage/' + params.get('slug')
+            : path.startsWith('/wp-json/tribe/events/v1/events') ? '/events?' + (path.split('?')[1] || '')
+              : path;
     for (const [prefix, data] of Object.entries(overrides)) {
       if (logicalPath.startsWith(prefix)) {
         const result = typeof data === 'function' ? data(logicalPath) : data;
@@ -58,6 +59,7 @@ export function mockApi(overrides = {}) {
     if (logicalPath === '/wpUpdates') return apiResponse(logicalPath, [update]);
     if (logicalPath.startsWith('/wpArticles/')) return apiResponse(logicalPath, { ...article, contentHtml: '<p>Full story content</p>' });
     if (logicalPath.startsWith('/wpResources')) return apiResponse(logicalPath, { resources: [article, update], totalPages: 1 });
+    if (logicalPath === '/wpHomeCarousel') return response({ content: { rendered: '' } });
     if (logicalPath.startsWith('/wpPage/')) return apiResponse(logicalPath, { title: 'Shelter details', contentHtml: '<p>Find help here</p>' });
     if (logicalPath.startsWith('/events?')) return apiResponse(logicalPath, { events: [] });
     throw new Error(`Missing API fixture: ${path}`);

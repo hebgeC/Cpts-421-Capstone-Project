@@ -1,4 +1,5 @@
 import { CATEGORIES, SITE_PAGES } from './siteMap';
+import { parseHomeCarousel } from './homeCarousel';
 import { decodeEntities, normalizePageHtml } from './text';
 
 const WP_API_BASE_URL = (
@@ -7,6 +8,7 @@ const WP_API_BASE_URL = (
 
 const UPDATES_CATEGORY_ID = 14;
 const ARTICLES_CATEGORY_ID = 1;
+const HOME_PAGE_ID = 17355;
 const LIST_FIELDS = 'id,title,excerpt,date,link,categories,_links,_embedded';
 const POST_EMBED = 'wp:featuredmedia,author';
 
@@ -73,6 +75,11 @@ export async function getArticles(page = 1, perPage = 20) {
     articles: data.map(mapPost),
     totalPages: headerNumber(headers, 'x-wp-totalpages', 1),
   };
+}
+
+export async function getHomeCarousel() {
+  const { data } = await getJson(`/pages/${HOME_PAGE_ID}`, { _fields: 'link,content.rendered' });
+  return parseHomeCarousel(data.content?.rendered, data.link || WP_API_BASE_URL);
 }
 
 export async function getResources({ page = 1, perPage = 10, kind } = {}) {

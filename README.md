@@ -8,13 +8,13 @@
 - [Sprint 4](Sprint%204.pdf)
 - [Sprint 5](Sprint%205.pdf)
 
-The active Expo/React Native app reads public stories, updates, pages, and events directly from `trm.org`. The public API mapping lives in `frontend/src/services/wordpress.js` and `frontend/src/services/events.js`; the Explore site map lives in `frontend/src/services/siteMap.js`.
+The active Expo/React Native app reads public stories, homepage banners, pages, and events directly from `trm.org`.
 
 ## What the app does
 
 The bottom navigation has five tabs:
 
-- **Home** shows a featured article, the latest TRM update, and Contact Us and Need Help links.
+- **Home** shows a featured article, the rotating banners from the TRM website, and Contact Us and Need Help links.
 - **Explore** opens a paginated article list and guided sections for What We Do, Get Involved, and About. WordPress pages open in native detail screens; external destinations such as Careers open in an in-app browser.
 - **Events** shows upcoming and recent past events. Search matches event titles and venues, and List, Month, and Day controls filter by date. Event cards open their listings on `trm.org` in the in-app browser.
 - **Volunteer** offers links for new and returning volunteers, group volunteering, and court-ordered community service. These destinations open in the in-app browser; the former shift calendar is no longer in the tab.
@@ -22,17 +22,21 @@ The bottom navigation has five tabs:
 
 Articles and WordPress pages render their content in the app. Their website links open in the in-app browser.
 
-## Content that updates from WordPress
+## Updating WordPress content in the app
 
-Published changes appear the next time the app fetches the relevant content.
+Use **Publish** or **Update** in the [TRM WordPress dashboard](https://www.trm.org/wp-admin/) and keep app content public. Reopen the app to check a Home change, reopen an article or page to load its latest content, or pull down to refresh Events.
 
-- **Home** fetches the featured client story and the latest TRM update, including their titles, publication dates, and featured images when available. If the latest update is missing or more than 90 days old, Home can show the next upcoming event from the WordPress calendar.
-- **Explore → Articles** lists published posts from the configured articles category, with titles, dates, and featured-image thumbnails. Opening a story or update loads its full text, author, featured image, and media included in the post.
-- **WordPress page details** fetch the title, content, images, links, and last-updated date when opened. This includes Contact Us and Need Help? on Home and pages under What We Do, Get Involved, and About in Explore.
-- **Events** fetches published listings from The Events Calendar in WordPress. Event cards reflect changes to titles, dates and times, descriptions, images, venues, addresses, and prices. Pull down on the Events list to refresh it.
-- **TRM pages in the in-app browser** show website content when opened. This includes individual event listings and the Donate Here page.
+| Where it appears | Where to edit | Good to know |
+| --- | --- | --- |
+| **Home carousel** | Under **Pages**, edit the existing carousel on [Home (`home-2`, page 17355)](https://www.trm.org/wp-admin/post.php?post=17355&action=edit). Edit the slide images, links, and order, then update the page. | The app reads that specific page and relies on the current theme’s carousel markup. Replacing the homepage or rebuilding the carousel may require an app update. Home refreshes the banners on return after five minutes. Use 16:9 artwork, add alt text, and upload replacements with new filenames to avoid cached images. |
+| **Home → Featured Article** and **Explore → Browse articles** | Under **Posts**, edit or add a post in **Client stories**. Set its title, body, author, publication date, and **Featured image**. [Post settings](https://wordpress.org/documentation/article/page-post-settings-sidebar/) | Home features the newest public post in Client stories by publication date. Editing an older post leaves it in place. Posts filed only under **Updates** stay on the website. [Article source](frontend/src/services/wordpress.js) |
+| **Home → Contact Us and Need Help?** and **Explore → About, What We Do, and Get Involved** | Under **Pages**, edit the existing page’s title, text, images, or links. The [app site map](frontend/src/services/siteMap.js) lists all 25 page labels and their WordPress slugs (the URL names). | The app loads each page by slug. Changing a slug, adding a menu entry, or renaming an app menu label requires a site-map change. The app renders the page body with its own styles and scripts disabled. Use simple blocks and link to the live page for forms or widgets. The extra **Call** button on Emergency Services is [set in the app](frontend/src/screens/PageDetailScreen.jsx). |
+| **Events calendar, event cards, and website listings** | Under **Events**, add or edit a public listing in The Events Calendar. Set the title, description, start/end date and time, time zone, venue/address, featured image, and cost. [Event editor guide](https://docs.nexcess.com/software/the-events-calendar/create-event/) | The app groups entries by start date. Check all-day and multi-day entries on a phone. Put cancellations or postponements in the title or description so they appear on app cards. For older or busy dates, use the full [website calendar](https://www.trm.org/events/). |
+| **Volunteer cards and pages** | Under **Pages**, edit [Group Volunteer Opportunities](https://www.trm.org/group-volunteer-opportunities/) or [Court-Ordered Community Service](https://www.trm.org/communityservice/). All four card photos come from the TRM WordPress Media Library. | Keep the current media files and URLs available. Changing a card photo, label, description, or destination requires editing the [Volunteer screen](frontend/src/screens/VolunteerScreen.js). Volunteer account sign-in and shifts are managed in VolunteerHub. |
+| **Donate → Donate Here** | Edit the [Donate page](https://www.trm.org/donate/) under **Pages**. Manage the donation form and donor portal in Fundraise Up. | The app opens the page with a specific form ID in its URL. Changing the page URL or form ID requires checking the [Donate screen link](frontend/src/screens/DonationScreen.jsx). |
+| **Explore → Good Neighbor Village** | Edit [Good Neighbor Village](https://www.gnvlife.org/) in its own WordPress dashboard. | The app opens that site at a fixed URL. Careers goes directly to Paylocity. [Explore links](frontend/src/screens/ExploreScreen.js) |
 
-Adding a new WordPress page to the app menus or changing an existing menu label or page slug requires updating the app’s site map. [Site map](frontend/src/services/siteMap.js)
+If a linked page is blank in the web version of the app, open its public URL in a browser tab. Some sites block being displayed inside another page. The Home banners already open a new tab on web.
 
 ## Start the app
 

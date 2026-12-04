@@ -1,5 +1,5 @@
 import {
-  getArticles, getArticleById, getPageBySlug, getResources, getSiteMap, getUpdates,
+  getArticles, getArticleById, getHomeCarousel, getPageBySlug, getResources, getSiteMap, getUpdates,
 } from '../src/services/wordpress';
 import { getEvents } from '../src/services/events';
 import { response, wpPost } from '../test/helpers';
@@ -38,6 +38,55 @@ test('WordPress detail services map posts and restrict pages to the site map', a
   await expect(getPageBySlug('unknown-slug')).rejects.toThrow('Unknown page');
   expect(fetch).toHaveBeenCalledTimes(2);
   expect(getSiteMap().items.some((item) => item.slug === 'about')).toBe(true);
+});
+
+test('WordPress Home reads the carousel block and preserves slide order, responsive images and links', async () => {
+  fetch.mockResolvedValueOnce(response({
+    link: 'https://www.trm.org/',
+    content: { rendered: `
+      <img src="/unrelated.jpg">
+      <div data-autoplay="1" data-autoplayspeed="3" class="theme-block hero-carousel">
+        <div class="slides">
+          <div class="slide clickable" data-href="/holidays/?ref=home&amp;campaign=winter">
+            <div class="block-content"><img src="/inline.jpg"></div>
+            <div class="block-image">
+              <img alt="Warm meals &amp; shelter" src="/large.png"
+                   srcset="/large.png 2560w, /medium.png 768w, /small.png 300w">
+            </div>
+          </div>
+          <div class="slide"><div class="block-image"><img src="javascript:invalid"></div></div>
+          <div class="slide" data-href="https://www.trm.org/donate/">
+            <div class="block-image"><img src="//www.trm.org/donate.png" alt=""></div>
+          </div>
+          <div class="slide" data-href="javascript:invalid">
+            <div class="block-image"><img src="/information.png" alt="Information"></div>
+          </div>
+        </div>
+      </div>` },
+  }));
+
+  const banner = await getHomeCarousel();
+  expect(fetch).toHaveBeenCalledWith(expect.stringContaining('/pages/17355?_fields=link%2Ccontent.rendered'));
+  expect(banner.autoplayMs).toBe(3000);
+  expect(banner.slides).toEqual([
+    {
+      imageUrl: 'https://www.trm.org/large.png', label: 'Warm meals & shelter', title: 'Holidays',
+      url: 'https://www.trm.org/holidays/?ref=home&campaign=winter',
+      sources: [
+        { uri: 'https://www.trm.org/small.png', width: 300 },
+        { uri: 'https://www.trm.org/medium.png', width: 768 },
+        { uri: 'https://www.trm.org/large.png', width: 2560 },
+      ],
+    },
+    {
+      imageUrl: 'https://www.trm.org/donate.png', label: 'Donate', title: 'Donate',
+      url: 'https://www.trm.org/donate/', sources: [],
+    },
+    {
+      imageUrl: 'https://www.trm.org/information.png', label: 'Information', title: '',
+      url: null, sources: [],
+    },
+  ]);
 });
 
 test('Updates reject HTTP errors', async () => {
