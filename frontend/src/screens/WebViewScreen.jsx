@@ -1,20 +1,33 @@
 import { colors } from '../theme/colors';
-import React from 'react';
+import React, { useRef } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, SafeAreaView, ActivityIndicator, Platform } from 'react-native';
 import { WebView } from 'react-native-webview';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { Ionicons as Icon } from '@expo/vector-icons';
-import { isWebResource, openResourceLink } from '../utils/openResourceLink';
+import { isWebResource, normalizeResourceLink, openResourceLink } from '../utils/openResourceLink';
 
 export default function WebViewScreen() {
   const navigation = useNavigation();
   const { params } = useRoute();
-  const url = params?.url;
+  const url = normalizeResourceLink(params?.url);
   const title = params?.title || 'Website';
+  const lastTopLevelUrl = useRef(url);
+  const unavailable = <Text style={styles.unavailable}>This web page is unavailable.</Text>;
 
   function shouldLoad({ url: nextUrl, isTopFrame }) {
-    if (isWebResource(nextUrl) || nextUrl === 'about:blank') return true;
-    if (isTopFrame !== false) openResourceLink(navigation, nextUrl, title);
+    if (nextUrl === 'about:blank') return true;
+    const target = normalizeResourceLink(nextUrl);
+    if (isWebResource(target)) {
+      if (target === nextUrl) {
+        if (isTopFrame !== false) lastTopLevelUrl.current = target;
+        return true;
+      }
+      if (isTopFrame !== false && target !== lastTopLevelUrl.current) {
+        navigation.push('WebView', { url: target, title });
+      }
+    } else if (isTopFrame !== false) {
+      openResourceLink(navigation, target, title);
+    }
     return false;
   }
 
@@ -28,7 +41,7 @@ export default function WebViewScreen() {
         <View style={styles.backBtn} />
       </View>
       {!isWebResource(url) ? (
-        <Text style={styles.unavailable}>This web page is unavailable.</Text>
+        unavailable
       ) : Platform.OS === 'web' ? (
         <iframe
           title={title}
@@ -42,7 +55,9 @@ export default function WebViewScreen() {
           originWhitelist={['*']}
           onShouldStartLoadWithRequest={shouldLoad}
           onOpenWindow={({ nativeEvent: { targetUrl } }) => {
-            if (isWebResource(targetUrl)) navigation.push('WebView', { url: targetUrl, title });
+            const target = normalizeResourceLink(targetUrl);
+            if (isWebResource(target)) navigation.push('WebView', { url: target, title });
+            else openResourceLink(navigation, target, title);
           }}
           startInLoadingState
           renderLoading={() => (
@@ -50,6 +65,7 @@ export default function WebViewScreen() {
               <ActivityIndicator size="large" color={colors.primary} />
             </View>
           )}
+          renderError={() => unavailable}
         />
       )}
     </SafeAreaView>

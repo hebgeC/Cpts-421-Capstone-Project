@@ -37,6 +37,28 @@ test('PageDetail routes HTML web links internally and telephone/email links to t
   expect(Linking.openURL).toHaveBeenLastCalledWith('mailto:help@trm.org');
 });
 
+test.each(['ios', 'android'])('Contact repairs legacy help, phone and email links on %s', async (platform) => {
+  jest.replaceProperty(Platform, 'OS', platform);
+  route.params = { slug: 'contact', title: 'Contact Us' };
+  mockApi({ '/wpPage/contact': { title: 'Contact', contentHtml: `
+    <a href="http://trm.org/needhelp">Need help now?</a>
+    <a href="http://253-330-4806">Call us</a>
+    <a href="emailto:help@trm.org">Email us</a>
+  ` } });
+  render(<PageDetailScreen />);
+  const { onShouldStartLoadWithRequest } = (await screen.findByTestId('wordpress-webview')).props;
+  const followLink = (url) => onShouldStartLoadWithRequest({ url, isTopFrame: true });
+
+  expect(followLink('http://trm.org/needhelp')).toBe(false);
+  expect(navigation.navigate).toHaveBeenCalledWith('WebView', {
+    url: 'https://www.trm.org/needhelp', title: 'Contact',
+  });
+  expect(followLink('http://253-330-4806/')).toBe(false);
+  expect(followLink('emailto:help@trm.org')).toBe(false);
+  expect(Linking.openURL.mock.calls).toEqual([['tel:2533304806'], ['mailto:help@trm.org']]);
+  expect(navigation.navigate).toHaveBeenCalledTimes(1);
+});
+
 test('PageDetail routes Android link clicks and preserves the embedded document', async () => {
   jest.replaceProperty(Platform, 'OS', 'android');
   mockApi();

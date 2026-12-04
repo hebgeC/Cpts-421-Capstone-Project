@@ -4,6 +4,7 @@ import {
 } from 'react-native';
 import { Image } from 'expo-image';
 import { colors } from '../theme/colors';
+import { normalizeResourceLink } from '../utils/openResourceLink';
 
 const DEFAULT_AUTOPLAY_MS = 3000;
 
@@ -112,7 +113,7 @@ export default function HomeBannerCarousel({ slides, autoplayMs, focused, onOpen
                       accessibilityRole="link"
                       accessibilityLabel={slide.label}
                       tabIndex={active ? 0 : -1}
-                      href={isWeb ? slide.url : undefined}
+                      href={isWeb ? normalizeResourceLink(slide.url) : undefined}
                       hrefAttrs={isWeb ? { target: '_blank', rel: 'noopener noreferrer' } : undefined}
                       onPress={isWeb ? undefined : () => onOpen(slide.url, slide.title)}
                     >
