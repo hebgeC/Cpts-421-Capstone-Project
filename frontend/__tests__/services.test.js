@@ -40,6 +40,19 @@ test('WordPress detail services map posts and restrict pages to the site map', a
   expect(getSiteMap().items.some((item) => item.slug === 'about')).toBe(true);
 });
 
+test('Contact Us updates the Human Resources careers link and preserves the section heading', async () => {
+  const heading = '<h2>Employment Opportunities</h2>';
+  const email = '<a href="mailto:CatS@trm.org">CatS@trm.org</a>';
+  const employment = '<a href="https://www.trm.org/about-us/employment/">Employment Opportunities</a>';
+  const careers = '<a href="https://www.trm.org/careers">www.trm.org/careers</a>';
+  const contactCard = `<p>${email}<br><strong>${employment}</strong></p>`;
+  const rendered = heading + contactCard;
+  fetch.mockResolvedValue(response([{ content: { rendered } }]));
+
+  expect((await getPageBySlug('contact')).contentHtml).toBe(heading + contactCard.replace(employment, careers));
+  expect((await getPageBySlug('about')).contentHtml).toBe(rendered);
+});
+
 test('WordPress Home reads the carousel block and preserves slide order, responsive images and links', async () => {
   fetch.mockResolvedValueOnce(response({
     link: 'https://www.trm.org/',

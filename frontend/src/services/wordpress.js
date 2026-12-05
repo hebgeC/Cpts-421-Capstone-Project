@@ -11,6 +11,9 @@ const ARTICLES_CATEGORY_ID = 1;
 const HOME_PAGE_ID = 17355;
 const LIST_FIELDS = 'id,title,excerpt,date,link,categories,_links,_embedded';
 const POST_EMBED = 'wp:featuredmedia,author';
+const CONTACT_CAREERS_ADDRESS = 'www.trm.org/careers';
+const CONTACT_EMPLOYMENT_LINK = /(<a\b[^>]*?\shref\s*=\s*)(["'])(?:https?:\/\/(?:www\.)?trm\.org)?\/(?:about-us\/employment|careers)\/?\2([^>]*>)\s*Employment Opportunities\s*<\/a>/i;
+export const CONTACT_CAREERS_URL = `https://${CONTACT_CAREERS_ADDRESS}`;
 
 function queryUrl(path, params = {}) {
   const query = Object.entries(params)
@@ -121,9 +124,12 @@ export async function getPageBySlug(slug) {
   });
   const page = data[0];
   if (!page) throw new Error('Page not found');
+  const contentHtml = normalizePageHtml(page.content?.rendered);
   return {
     title: decodeEntities(page.title?.rendered),
-    contentHtml: normalizePageHtml(page.content?.rendered),
+    contentHtml: slug === 'contact'
+      ? contentHtml.replace(CONTACT_EMPLOYMENT_LINK, `$1$2${CONTACT_CAREERS_URL}$2$3${CONTACT_CAREERS_ADDRESS}</a>`)
+      : contentHtml,
     modified: page.modified,
     link: page.link,
     slug,

@@ -2,11 +2,11 @@ import { colors } from '../theme/colors';
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   View, Text, StyleSheet, TouchableOpacity, SafeAreaView,
-  ActivityIndicator,
+  ActivityIndicator, Linking, Platform,
 } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { Ionicons as Icon } from '@expo/vector-icons';
-import { getPageBySlug } from '../services/wordpress';
+import { CONTACT_CAREERS_URL, getPageBySlug } from '../services/wordpress';
 import WordPressWebView, { escapeHtml } from '../components/WordPressWebView';
 import { openResourceLink } from '../utils/openResourceLink';
 
@@ -40,7 +40,13 @@ export default function PageDetailScreen() {
 
   useEffect(() => { load(); }, [load]);
 
-  const handleLinkPress = (href) => openResourceLink(navigation, href, data?.title || title);
+  const handleLinkPress = (href) => {
+    // The Careers website blocks embedding in the web app's iframe.
+    if (Platform.OS === 'web' && slug === 'contact' && href === CONTACT_CAREERS_URL) {
+      return Linking.openURL(href);
+    }
+    return openResourceLink(navigation, href, data?.title || title);
+  };
 
   const pageHtml = data ? `
     <h1>${escapeHtml(data.title)}</h1>
