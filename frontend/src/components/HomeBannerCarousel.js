@@ -151,7 +151,7 @@ export default function HomeBannerCarousel({ slides, autoplayMs, focused, onOpen
 }
 
 const styles = StyleSheet.create({
-  carousel: { marginHorizontal: 20, marginTop: 20 },
+  carousel: { marginHorizontal: 20 },
   artwork: { aspectRatio: 16 / 9, borderRadius: 16, overflow: 'hidden', backgroundColor: colors.warm },
   image: { width: '100%', height: '100%' },
   controls: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap' },

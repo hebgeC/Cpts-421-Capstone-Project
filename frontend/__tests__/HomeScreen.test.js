@@ -86,6 +86,7 @@ test('Home shows an empty state for no stories and omits an empty carousel', asy
   renderHome();
   expect(await screen.findByText('No stories available right now.')).toBeOnTheScreen();
   expect(screen.queryByTestId('home-banner-carousel')).toBeNull();
+  expect(screen.queryByRole('header', { name: "What's Happening" })).toBeNull();
   expect(screen.getByText('Contact Us')).toBeOnTheScreen();
   expect(screen.getByText('Need Help?')).toBeOnTheScreen();
 });
@@ -106,6 +107,7 @@ test('Home follows WordPress slide order and opens a banner in the in-app browse
   mockApi({ '/wpHomeCarousel': banners('holidays', 'expansion', 'donate') });
   renderHome();
   const carousel = await screen.findByTestId('home-banner-carousel');
+  expect(screen.getByRole('header', { name: "What's Happening" })).toBeOnTheScreen();
   fireEvent(carousel, 'layout', { nativeEvent: { layout: { width: 320 } } });
   expect(screen.getByRole('link', { name: 'Holidays' })).toBeOnTheScreen();
   expect(screen.getByRole('button', { name: 'Show banner 1 of 3', selected: true })).toBeOnTheScreen();

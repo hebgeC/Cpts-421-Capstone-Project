@@ -88,6 +88,7 @@ export default function HomeScreen({ navigation }) {
   }, [isFocused]);
 
   const featured = articles[0];
+  const bannerCount = banner?.slides.length ?? 0;
 
   return (
     <SafeAreaView style={styles.safe}>
@@ -147,17 +148,22 @@ export default function HomeScreen({ navigation }) {
           </View>
         )}
 
-        {banner?.slides.length > 0 && (
-          <HomeBannerCarousel
-            key={JSON.stringify(banner.slides)}
-            slides={banner.slides}
-            autoplayMs={banner.autoplayMs}
-            focused={isFocused}
-            onOpen={(url, title) => openResourceLink(navigation, url, title)}
-          />
+        {bannerCount > 0 && (
+          <>
+            <View style={styles.sectionHeader}>
+              <Text accessibilityRole="header" style={styles.sectionTitle}>What's Happening</Text>
+            </View>
+            <HomeBannerCarousel
+              key={JSON.stringify(banner.slides)}
+              slides={banner.slides}
+              autoplayMs={banner.autoplayMs}
+              focused={isFocused}
+              onOpen={(url, title) => openResourceLink(navigation, url, title)}
+            />
+          </>
         )}
 
-        <View style={styles.sectionHeader}>
+        <View style={[styles.sectionHeader, bannerCount > 1 && styles.contactHeaderAfterCarousel]}>
           <Text style={styles.sectionTitle}>Get in touch</Text>
         </View>
         <View style={styles.contactRow}>
@@ -196,6 +202,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
     paddingHorizontal: 20, marginTop: 20, marginBottom: 12,
   },
+  contactHeaderAfterCarousel: { marginTop: 4 },
   sectionTitle: {
     fontSize: 18, fontWeight: '700', color: colors.ink,
     borderBottomWidth: 3, borderBottomColor: colors.accent, paddingBottom: 4,
