@@ -53,6 +53,15 @@ test('Contact Us updates the Human Resources careers link and preserves the sect
   expect((await getPageBySlug('about')).contentHtml).toBe(rendered);
 });
 
+test('Culinary Arts corrects the catering button label and preserves its destination', async () => {
+  const href = 'https://fs27.formsite.com/tacomarescuemission/2si8y3rj0n/index';
+  const rendered = `<a class="wp-block-button__link" href="${href}">NEED CATERING? cLICK HERE!</a>`;
+  fetch.mockResolvedValueOnce(response([{ content: { rendered } }]));
+
+  const page = await getPageBySlug('culinaryarts');
+  expect(page.contentHtml).toBe(`<a class="wp-block-button__link" href="${href}">NEED CATERING? CLICK HERE!</a>`);
+});
+
 test('WordPress Home reads the carousel block and preserves slide order, responsive images and links', async () => {
   fetch.mockResolvedValueOnce(response({
     link: 'https://www.trm.org/',

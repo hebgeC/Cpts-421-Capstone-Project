@@ -124,12 +124,15 @@ export async function getPageBySlug(slug) {
   });
   const page = data[0];
   if (!page) throw new Error('Page not found');
-  const contentHtml = normalizePageHtml(page.content?.rendered);
+  let contentHtml = normalizePageHtml(page.content?.rendered);
+  if (slug === 'contact') {
+    contentHtml = contentHtml.replace(CONTACT_EMPLOYMENT_LINK, `$1$2${CONTACT_CAREERS_URL}$2$3${CONTACT_CAREERS_ADDRESS}</a>`);
+  } else if (slug === 'culinaryarts') {
+    contentHtml = contentHtml.replace('NEED CATERING? cLICK HERE!', 'NEED CATERING? CLICK HERE!');
+  }
   return {
     title: decodeEntities(page.title?.rendered),
-    contentHtml: slug === 'contact'
-      ? contentHtml.replace(CONTACT_EMPLOYMENT_LINK, `$1$2${CONTACT_CAREERS_URL}$2$3${CONTACT_CAREERS_ADDRESS}</a>`)
-      : contentHtml,
+    contentHtml,
     modified: page.modified,
     link: page.link,
     slug,
