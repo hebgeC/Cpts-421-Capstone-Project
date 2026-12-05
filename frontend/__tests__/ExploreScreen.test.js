@@ -34,6 +34,7 @@ test('Articles opens an article-only list and returns to the landing screen', as
 test('Explore opens existing program, giving, and about pages', () => {
   render(<ExploreScreen navigation={navigation} />);
   fireEvent.press(screen.getByRole('button', { name: 'What We Do' }));
+  expect(screen.queryByText('Employment & Education')).toBeNull();
   fireEvent.press(screen.getByText('Emergency Services'));
   expect(navigation.navigate).toHaveBeenLastCalledWith('PageDetail', { slug: 'emergency-services', title: 'Emergency Services' });
   fireEvent.press(screen.getByRole('button', { name: 'Back to Explore' }));

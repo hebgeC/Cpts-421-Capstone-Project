@@ -137,7 +137,7 @@ test('GET /wpPage/:slug returns 404 when WordPress has no matching page', async 
   assert.deepEqual(res.body, { error: 'Page not found on trm.org' });
 });
 
-for (const slug of ['unknown', 'donate', 'careers', 'ABOUT']) {
+for (const slug of ['unknown', 'donate', 'careers', 'ABOUT', 'employment-education']) {
   test(`GET /wpPage/${slug} rejects an unknown or external page without upstream access`, async () => {
     const res = await request(app).get(`/wpPage/${slug}`).expect(404);
     assert.deepEqual(res.body, { error: 'Unknown page' });

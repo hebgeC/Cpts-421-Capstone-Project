@@ -13,7 +13,7 @@ test('GET /siteMap returns complete navigation with valid category references', 
   const res = await request(app).get('/siteMap').expect(200).expect('Content-Type', /json/);
   const { categories, items } = res.body;
   assert.deepEqual(categories.map(category => category.key), ['about', 'what-we-do', 'get-involved', 'contact']);
-  assert.equal(items.length, 27);
+  assert.equal(items.length, 26);
   assert.equal(new Set(items.map(item => item.key)).size, items.length);
   for (const category of categories) {
     for (const field of ['title', 'icon', 'bg', 'color', 'description']) assert.ok(category[field]);

@@ -24,7 +24,6 @@ const SITE_PAGES = [
   { key: "recovery", category: "what-we-do", type: "page", slug: "recovery", title: "Recovery", icon: "medkit-outline" },
   { key: "graduation", category: "what-we-do", type: "page", slug: "graduation", title: "Graduation", icon: "school-outline" },
   { key: "climb-team", category: "what-we-do", type: "page", slug: "climbteam", title: "Climb Team", icon: "trending-up-outline" },
-  { key: "employment-education", category: "what-we-do", type: "page", slug: "employment-education", title: "Employment & Education", icon: "briefcase-outline" },
   { key: "culinary-arts", category: "what-we-do", type: "page", slug: "culinaryarts", title: "Culinary Arts", icon: "restaurant-outline" },
   { key: "housing", category: "what-we-do", type: "page", slug: "housing", title: "Housing", icon: "key-outline" },
   { key: "veterans", category: "what-we-do", type: "page", slug: "veterans", title: "Veterans", icon: "star-outline" },
